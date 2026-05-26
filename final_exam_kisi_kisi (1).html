@@ -1,0 +1,376 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  #app { min-height: 600px; background: #0d0010; font-family: 'Rajdhani', sans-serif; color: #e0d0ff; position: relative; overflow: hidden; }
+
+  .scanline {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(120,0,200,0.03) 2px, rgba(120,0,200,0.03) 4px);
+    pointer-events: none; z-index: 1;
+  }
+
+  .corner { position: absolute; width: 24px; height: 24px; z-index: 5; }
+  .corner-tl { top: 12px; left: 12px; border-top: 2px solid #9b30ff; border-left: 2px solid #9b30ff; }
+  .corner-tr { top: 12px; right: 12px; border-top: 2px solid #9b30ff; border-right: 2px solid #9b30ff; }
+  .corner-bl { bottom: 12px; left: 12px; border-bottom: 2px solid #9b30ff; border-left: 2px solid #9b30ff; }
+  .corner-br { bottom: 12px; right: 12px; border-bottom: 2px solid #9b30ff; border-right: 2px solid #9b30ff; }
+
+  #landing {
+    min-height: 600px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 40px 24px; position: relative; z-index: 2; text-align: center;
+  }
+
+  .badge {
+    font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 3px;
+    color: #9b30ff; border: 1px solid #9b30ff; padding: 4px 14px; margin-bottom: 28px;
+    text-transform: uppercase;
+  }
+
+  .main-title {
+    font-family: 'Rajdhani', sans-serif; font-size: clamp(26px, 5vw, 44px); font-weight: 700;
+    line-height: 1.15; color: #fff; text-transform: uppercase; letter-spacing: 2px;
+    margin-bottom: 8px; position: relative;
+  }
+
+  .glitch {
+    position: relative; display: inline-block;
+  }
+  .glitch::before, .glitch::after {
+    content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%;
+  }
+  .glitch::before {
+    color: #ff00ff; clip-path: polygon(0 30%, 100% 30%, 100% 45%, 0 45%);
+    animation: glitch1 3s infinite; opacity: 0.7;
+  }
+  .glitch::after {
+    color: #00ffff; clip-path: polygon(0 60%, 100% 60%, 100% 70%, 0 70%);
+    animation: glitch2 3s infinite; opacity: 0.7;
+  }
+  @keyframes glitch1 {
+    0%,90%,100%{transform:translate(0)} 92%{transform:translate(-3px,1px)} 94%{transform:translate(3px,-1px)} 96%{transform:translate(-2px,0)}
+  }
+  @keyframes glitch2 {
+    0%,88%,100%{transform:translate(0)} 90%{transform:translate(3px,-1px)} 92%{transform:translate(-3px,1px)} 94%{transform:translate(2px,0)}
+  }
+
+  .subtitle { font-size: 18px; color: #b388ff; letter-spacing: 4px; margin-bottom: 6px; text-transform: uppercase; }
+  .byline { font-family: 'Share Tech Mono', monospace; font-size: 13px; color: #7c5cbf; margin-bottom: 36px; letter-spacing: 2px; }
+
+  .enter-btn {
+    background: transparent; border: 2px solid #9b30ff; color: #e0d0ff;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 16px;
+    letter-spacing: 3px; text-transform: uppercase; padding: 14px 40px;
+    cursor: pointer; position: relative; transition: all 0.2s;
+  }
+  .enter-btn:hover { background: #9b30ff22; color: #fff; box-shadow: 0 0 20px #9b30ff44; }
+  .enter-btn::before, .enter-btn::after {
+    content: ''; position: absolute; width: 8px; height: 8px; border: 2px solid #ff00ff;
+  }
+  .enter-btn::before { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+  .enter-btn::after { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+
+  #main { display: none; min-height: 600px; position: relative; z-index: 2; padding: 16px; }
+
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid #3d1a6e; padding-bottom: 12px; margin-bottom: 16px;
+  }
+  .top-title { font-size: 13px; letter-spacing: 2px; color: #9b30ff; font-family: 'Share Tech Mono', monospace; text-transform: uppercase; }
+  .back-btn { background: none; border: 1px solid #3d1a6e; color: #9b30ff; font-family: 'Share Tech Mono', monospace; font-size: 11px; padding: 4px 12px; cursor: pointer; letter-spacing: 1px; }
+  .back-btn:hover { border-color: #9b30ff; background: #1a0030; }
+
+  .module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
+
+  .mod-btn {
+    background: #0d0010; border: 1px solid #3d1a6e; color: #c9aaff;
+    font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 14px;
+    letter-spacing: 1px; padding: 14px 10px; cursor: pointer; text-transform: uppercase;
+    transition: all 0.15s; text-align: center;
+  }
+  .mod-btn:hover, .mod-btn.active { border-color: #9b30ff; background: #1a0030; color: #fff; }
+  .mod-btn.active { border-color: #ff00ff; color: #ff88ff; }
+  .mod-icon { font-size: 20px; margin-bottom: 6px; }
+
+  #content-area { background: #0a000e; border: 1px solid #2a0f4d; padding: 18px; min-height: 340px; }
+
+  .section-label { font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 3px; color: #9b30ff; margin-bottom: 14px; text-transform: uppercase; }
+
+  .info-block { margin-bottom: 14px; border-left: 2px solid #4a1a80; padding-left: 14px; }
+  .info-block h3 { font-size: 15px; font-weight: 600; color: #c9aaff; margin-bottom: 4px; }
+  .info-block p, .info-block li { font-size: 13px; color: #9980cc; line-height: 1.6; }
+  .info-block ul { padding-left: 14px; }
+
+  .text-block {
+    background: #110020; border: 1px solid #2a0f4d; padding: 14px; margin-bottom: 14px;
+    font-size: 13px; color: #b8a0df; line-height: 1.7;
+  }
+  .text-block strong { color: #e0d0ff; font-weight: 600; }
+
+  .q-block { margin-bottom: 16px; border: 1px solid #1e0a36; padding: 14px; background: #0d0018; }
+  .q-num { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #9b30ff; margin-bottom: 6px; }
+  .q-text { font-size: 14px; color: #e0d0ff; margin-bottom: 10px; font-weight: 600; }
+  .opt-btn {
+    display: block; width: 100%; text-align: left; background: #0d0010;
+    border: 1px solid #2a0f4d; color: #9980cc; font-family: 'Rajdhani', sans-serif;
+    font-size: 13px; padding: 7px 12px; margin-bottom: 5px; cursor: pointer; transition: all 0.1s; letter-spacing: 0.5px;
+  }
+  .opt-btn:hover { border-color: #9b30ff; color: #e0d0ff; background: #1a0030; }
+  .opt-btn.correct { border-color: #00ff88; color: #00ff88; background: #00ff1108; }
+  .opt-btn.wrong { border-color: #ff3366; color: #ff3366; background: #ff002208; }
+  .opt-btn.reveal { border-color: #00ff88; color: #00ff88; }
+  .opt-btn:disabled { cursor: default; }
+
+  .feedback { margin-top: 10px; font-size: 13px; font-family: 'Share Tech Mono', monospace; letter-spacing: 1px; }
+  .feedback.ok { color: #00ff88; }
+  .feedback.nope { color: #ff3366; }
+
+  .score-bar { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid #1e0a36; margin-bottom: 14px; }
+  .score-lbl { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #9b30ff; letter-spacing: 2px; }
+  .score-val { font-size: 20px; font-weight: 700; color: #ff88ff; }
+  .reset-btn { margin-left: auto; background: none; border: 1px solid #3d1a6e; color: #9b30ff; font-family: 'Share Tech Mono', monospace; font-size: 10px; padding: 4px 10px; cursor: pointer; letter-spacing: 1px; }
+  .reset-btn:hover { border-color: #9b30ff; background: #1a0030; }
+
+  .essay-section { margin-bottom: 18px; }
+  .essay-q { font-size: 14px; color: #e0d0ff; font-weight: 600; margin-bottom: 8px; }
+  .essay-answer { background: #0d0018; border: 1px solid #2a0f4d; padding: 12px; font-size: 13px; color: #9980cc; line-height: 1.7; display: none; margin-top: 6px; }
+  .show-ans-btn { background: none; border: 1px solid #3d1a6e; color: #9b30ff; font-family: 'Share Tech Mono', monospace; font-size: 11px; padding: 5px 14px; cursor: pointer; letter-spacing: 1px; }
+  .show-ans-btn:hover { border-color: #9b30ff; background: #1a0030; }
+
+  .divider { border: none; border-top: 1px solid #1e0a36; margin: 14px 0; }
+
+  .tag { display: inline-block; font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 1px; color: #9b30ff; border: 1px solid #4a1a80; padding: 2px 8px; margin-right: 6px; margin-bottom: 6px; }
+
+  .nav-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .nav-tab { background: #0d0010; border: 1px solid #2a0f4d; color: #7c5cbf; font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 600; padding: 6px 14px; cursor: pointer; letter-spacing: 1px; text-transform: uppercase; }
+  .nav-tab.active { border-color: #9b30ff; color: #e0d0ff; background: #1a0030; }
+</style>
+
+<div id="app">
+  <div class="scanline"></div>
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div>
+  <div class="corner corner-br"></div>
+
+  <div id="landing">
+    <div class="badge">&#x25a0; Grade X &nbsp;|&nbsp; Final Exam Prep &#x25a0;</div>
+    <div class="main-title">
+      <div class="glitch" data-text="PREPARATION OF">PREPARATION OF</div><br>
+      <div class="glitch" data-text="FINAL EXAM">FINAL EXAM</div><br>
+      <div class="glitch" data-text="FOR TEN GRADER">FOR TEN GRADER</div>
+    </div>
+    <div style="height:18px"></div>
+    <div class="subtitle">English &mdash; Kisi-Kisi</div>
+    <div class="byline">by Mr. Kris</div>
+    <button class="enter-btn" onclick="enter()">&#9654; ENTER</button>
+    <div style="margin-top:28px; font-family:'Share Tech Mono',monospace; font-size:11px; color:#3d1a6e; letter-spacing:2px;">3 MODULES &nbsp;&#x2F;&#x2F;&nbsp; PRACTICE MCQ &nbsp;&#x2F;&#x2F;&nbsp; ESSAY GUIDE</div>
+  </div>
+
+  <div id="main">
+    <div class="top-bar">
+      <div class="top-title">&#x25a0; Final Exam Prep &mdash; Mr. Kris</div>
+      <button class="back-btn" onclick="goBack()">&#9664; BACK</button>
+    </div>
+    <div class="module-grid">
+      <button class="mod-btn" onclick="showModule('exposition')">
+        <div class="mod-icon"><i class="ti ti-message-dots" aria-hidden="true"></i></div>
+        Exposition Text
+      </button>
+      <button class="mod-btn" onclick="showModule('report')">
+        <div class="mod-icon"><i class="ti ti-fish" aria-hidden="true"></i></div>
+        Report Text
+      </button>
+      <button class="mod-btn" onclick="showModule('fractured')">
+        <div class="mod-icon"><i class="ti ti-wand" aria-hidden="true"></i></div>
+        Fractured Story
+      </button>
+      <button class="mod-btn" onclick="showModule('essay')">
+        <div class="mod-icon"><i class="ti ti-pencil" aria-hidden="true"></i></div>
+        Essay Guide
+      </button>
+    </div>
+    <div id="content-area">
+      <div style="text-align:center; padding: 60px 0; color: #3d1a6e; font-family:'Share Tech Mono',monospace; font-size:13px; letter-spacing:2px;">
+        SELECT A MODULE ABOVE
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  exposition: {
+    skills: ['Main idea', 'Supporting details', 'Writer\'s opinion', 'Suggestion', 'Vocabulary', 'Inference'],
+    structure: 'Thesis → Arguments → Reiteration',
+    tips: ['Study opinion expressions', 'Identify contextual vocabulary', 'Look for implied meaning', 'Find recommendation sentences'],
+    text: `Many teenagers spend too much time using online shopping applications. They often buy unnecessary items because attractive discounts and advertisements influence them easily. As a result, some teenagers waste money and become less responsible in managing their finances.\n\nHowever, online shopping also has positive effects if people use it wisely. Teenagers can buy useful school supplies, compare prices easily, and save time. Therefore, teenagers should learn how to control their spending habits carefully.`,
+    qs: [
+      { q: 'What is the main idea of the first paragraph?', opts: ['Teenagers should stop using smartphones completely.','Online shopping can negatively affect teenagers\' spending habits.','Advertisements are always harmful for businesses.','Teenagers prefer studying instead of shopping online.','Parents dislike modern technology completely.'], ans: 1 },
+      { q: 'According to the text, what is one negative effect of online shopping?', opts: ['Teenagers become more disciplined.','Teenagers save more money every day.','Teenagers may waste money on unnecessary things.','Teenagers avoid using technology frequently.','Teenagers spend more time reading books.'], ans: 2 },
+      { q: 'The word "them" in paragraph 1 refers to …', opts: ['applications','discounts','advertisements','teenagers','finances'], ans: 3 },
+      { q: 'What does the writer suggest?', opts: ['Teenagers should avoid technology entirely.','Teenagers should manage their spending habits carefully.','Teenagers should shop every weekend.','Teenagers should ignore online advertisements.','Teenagers should delete shopping applications immediately.'], ans: 1 },
+      { q: 'The word "carefully" is closest in meaning to …', opts: ['carelessly','wisely','quickly','lazily','suddenly'], ans: 1 },
+    ]
+  },
+  report: {
+    skills: ['General classification', 'Detailed description', 'Habitat', 'Ability', 'Writer\'s opinion', 'Vocabulary'],
+    structure: 'General Classification → Detailed Description',
+    tips: ['Focus on factual information', 'Study descriptive vocabulary', 'Identify contextual meaning', 'Note animal/plant abilities'],
+    text: `Sea turtles are fascinating reptiles that live in oceans around the world. They are known for their large shells and long migrations across the sea.\n\nSea turtles usually live in warm tropical waters. They have strong flippers that help them swim long distances efficiently. Most sea turtles eat jellyfish, sea grass, and small sea animals. Female sea turtles lay their eggs on sandy beaches before returning to the ocean. Although they appear slow on land, they can swim very quickly underwater. In my opinion, sea turtles are amazing animals because they can survive long journeys across the ocean.`,
+    qs: [
+      { q: 'What is the main idea of the text?', opts: ['Sea turtles are dangerous predators in the ocean.','Sea turtles are fascinating reptiles with unique abilities.','Tropical beaches are important tourism destinations.','Ocean animals usually avoid sandy beaches.','Jellyfish are the main food source in oceans.'], ans: 1 },
+      { q: 'According to the text, where do sea turtles usually live?', opts: ['Cold mountain rivers','Underground caves','Warm tropical waters','Dry desert regions','Crowded city parks'], ans: 2 },
+      { q: 'What helps sea turtles swim efficiently?', opts: ['Their sharp claws','Their heavy shells','Their strong flippers','Their long tails','Their rough skin'], ans: 2 },
+      { q: 'The word "fascinating" is closest in meaning to …', opts: ['boring','dangerous','interesting','ordinary','weak'], ans: 2 },
+      { q: 'What is the writer\'s opinion about sea turtles?', opts: ['They are difficult animals to study.','They are weak animals in the ocean.','They are amazing animals because of their long journeys.','They are dangerous reptiles for humans.','They are common animals without unique features.'], ans: 2 },
+    ]
+  },
+  fractured: {
+    skills: ['Character motivation', 'Conflict', 'Plot twist', 'Inference', 'Moral value', 'Character development'],
+    structure: 'Orientation → Complication → Resolution (with twist)',
+    tips: ['Look for unexpected changes in characters', 'Identify emotional clues', 'Find the moral value', 'Understand character development'],
+    text: `Once upon a time, a young witch named Elena lived alone near a dark forest. The villagers feared her because they believed witches only brought curses and disasters. One stormy night, the village was attacked by a giant wolf. The villagers locked themselves inside their homes in terror.\n\nSurprisingly, Elena did not run away. Instead, she used her magic to protect the villagers and calm the wolf. After discovering that the wolf was injured and frightened, Elena healed its wounds carefully. The villagers finally realized that Elena was kind and helpful, not evil as they had believed for years. From that day forward, the villagers respected Elena and no longer judged her unfairly.`,
+    qs: [
+      { q: 'Why did the villagers fear Elena at the beginning of the story?', opts: ['She often attacked travelers near the forest.','She lived inside the royal palace secretly.','They believed witches brought disasters and curses.','She refused to speak with the villagers politely.','They thought she controlled dangerous wild animals.'], ans: 2 },
+      { q: 'What unexpected thing happened during the stormy night?', opts: ['Elena ignored the villagers completely.','Elena protected the villagers using her magic.','The villagers decided to leave the forest forever.','The wolf destroyed every house in the village.','Elena escaped from the village immediately.'], ans: 1 },
+      { q: 'Why did Elena heal the wolf?', opts: ['She wanted the wolf to become stronger.','She realized the wolf was injured and frightened.','She planned to use the wolf to scare villagers.','She wanted to keep the wolf as a pet.','She was afraid the villagers would attack her.'], ans: 1 },
+      { q: 'What can we infer about the villagers at the end of the story?', opts: ['They still feared Elena deeply.','They learned not to judge others unfairly.','They decided to leave the village permanently.','They wanted Elena to stop using magic forever.','They planned to hunt the wolf together.'], ans: 1 },
+      { q: 'What is the moral value of the story?', opts: ['People should never trust strangers easily.','Magic always creates dangerous situations.','People should avoid living near forests.','People should not judge others based on appearance or rumors.','Wild animals should never live near humans.'], ans: 3 },
+    ]
+  },
+  essay: {
+    types: [
+      { label: 'Fractured Story', icon: 'ti-wand', hint: 'Continue a story creatively while maintaining narrative structure.', study: 'Plot development, dialogue, conflict, creative endings.', prompt: 'Continue the story below in 1–2 paragraphs.\n\n"Cinderella finally met the fairy godmother again. Surprisingly, the fairy godmother looked worried and said, \'The magic kingdom is disappearing, and only you can help save it.\'"', answer: 'Cinderella felt shocked after hearing the fairy godmother\'s warning. Although she had been living happily in the palace, she decided to help immediately. The fairy godmother explained that the magical crystal that protected the kingdom had been stolen by a jealous magician. Together, Cinderella and the prince traveled across dark forests and dangerous mountains to find it.\n\nAfter many challenges, Cinderella finally discovered the magician hiding inside an abandoned tower. Instead of fighting him angrily, she spoke kindly and learned that the magician only wanted acceptance and friendship. Realizing his mistake, the magician returned the crystal and apologized. The magic kingdom became peaceful again, and Cinderella learned that kindness could solve problems better than revenge.' },
+      { label: 'Report Text', icon: 'ti-fish', hint: 'Identify general description, detailed description, and opinion.', study: 'Report text structure and descriptive details.', prompt: 'Riverstone Lake Park is a popular tourism place located near the mountains. The park is famous for its clean lake, cool weather, and relaxing atmosphere. Visitors can enjoy boating, camping, and traditional food while admiring the natural scenery. The park also provides wooden bridges, flower gardens, and photography spots for tourists. In my opinion, Riverstone Lake Park is a wonderful place because it combines nature and entertainment very well.\n\nQuestions:\na. Identify the general description.\nb. Mention three detailed descriptions.\nc. What is the writer\'s opinion?', answer: 'a. Riverstone Lake Park is a popular tourism place near the mountains.\n\nb. Three detailed descriptions:\n   • It has a clean lake.\n   • It provides camping areas.\n   • It has flower gardens and photography spots.\n\nc. The writer thinks the park is a wonderful place because it combines nature and entertainment well.' },
+      { label: 'Exposition', icon: 'ti-message-dots', hint: 'Identify opinion, supporting arguments, and give a personal response.', study: 'Thesis, arguments, reiteration, opinion expressions.', prompt: 'Some people believe students should not bring motorcycles to school because it may increase traffic accidents among teenagers. In addition, students may become less disciplined if they arrive late after riding carelessly on the road. However, others think motorcycles are practical for students who live far from school. In my opinion, schools should create stricter rules for students who ride motorcycles instead of banning them completely.\n\nQuestions:\na. What is the writer\'s opinion?\nb. Mention two supporting arguments.\nc. Do you agree or disagree? Give one reason.', answer: 'a. The writer believes schools should create stricter rules instead of banning motorcycles completely.\n\nb. Two supporting arguments:\n   • Motorcycles may increase traffic accidents among teenagers.\n   • Students may become less disciplined if they ride carelessly.\n\nc. Possible answer: I agree because stricter rules can improve safety while still helping students travel to school more easily.' },
+    ]
+  }
+};
+
+let scores = { exposition: 0, report: 0, fractured: 0 };
+let answered = { exposition: [], report: [], fractured: [] };
+let currentMod = null;
+
+function enter() {
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('main').style.display = 'block';
+}
+function goBack() {
+  document.getElementById('main').style.display = 'none';
+  document.getElementById('landing').style.display = 'flex';
+  document.querySelectorAll('.mod-btn').forEach(b => b.classList.remove('active'));
+  currentMod = null;
+}
+
+function showModule(mod) {
+  currentMod = mod;
+  document.querySelectorAll('.mod-btn').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  if (mod === 'essay') renderEssay();
+  else renderMCQ(mod);
+}
+
+function renderMCQ(mod) {
+  const d = DATA[mod];
+  const sc = scores[mod];
+  const total = d.qs.length;
+  const ans = answered[mod];
+  let html = `<div class="section-label">&#x25a0; ${mod.charAt(0).toUpperCase()+mod.slice(1)} &mdash; Study Guide + Practice</div>`;
+  html += `<div class="nav-row"><button class="nav-tab active" onclick="switchTab(this,'tab-info-${mod}','tab-mcq-${mod}')">Study Guide</button><button class="nav-tab" onclick="switchTab(this,'tab-mcq-${mod}','tab-info-${mod}')">Practice MCQ</button></div>`;
+
+  html += `<div id="tab-info-${mod}">`;
+  html += `<div class="info-block"><h3>Text Structure</h3><p>${d.structure}</p></div>`;
+  html += `<div class="info-block"><h3>Key Skills Tested</h3><ul>`;
+  d.skills.forEach(s => html += `<li>${s}</li>`);
+  html += `</ul></div>`;
+  html += `<div class="info-block"><h3>Study Tips</h3><ul>`;
+  d.tips.forEach(t => html += `<li>${t}</li>`);
+  html += `</ul></div>`;
+  html += `<hr class="divider"><div class="section-label">&#x25a0; Practice Text</div>`;
+  html += `<div class="text-block">${d.text.replace(/\n\n/g,'</p><p style="margin-top:8px">').replace(/^/,'<p>').replace(/$/, '</p>')}</div>`;
+  html += `</div>`;
+
+  html += `<div id="tab-mcq-${mod}" style="display:none">`;
+  html += `<div class="score-bar"><span class="score-lbl">SCORE</span><span class="score-val">${sc}/${total}</span><button class="reset-btn" onclick="resetMod('${mod}')">&#x21ba; RESET</button></div>`;
+  d.qs.forEach((q, qi) => {
+    const done = ans[qi] !== undefined;
+    const correct = ans[qi] === q.ans;
+    html += `<div class="q-block" id="qb-${mod}-${qi}">`;
+    html += `<div class="q-num">Q${qi+1} / ${total}</div>`;
+    html += `<div class="q-text">${q.q}</div>`;
+    const letters = ['A','B','C','D','E'];
+    q.opts.forEach((o, oi) => {
+      let cls = '';
+      if (done) {
+        if (oi === q.ans) cls = 'correct';
+        else if (oi === ans[qi]) cls = 'wrong';
+      }
+      html += `<button class="opt-btn ${cls}" ${done?'disabled':''} onclick="answer('${mod}',${qi},${oi})">${letters[oi]}. ${o}</button>`;
+    });
+    if (done) {
+      html += `<div class="feedback ${correct?'ok':'nope'}">${correct ? '&#x2713; CORRECT' : '&#x2715; INCORRECT &mdash; Answer: ' + letters[q.ans]}</div>`;
+    }
+    html += `</div>`;
+  });
+  html += `</div>`;
+
+  document.getElementById('content-area').innerHTML = html;
+}
+
+function switchTab(btn, showId, hideId) {
+  document.getElementById(showId).style.display = 'block';
+  document.getElementById(hideId).style.display = 'none';
+  btn.closest('.nav-row').querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function answer(mod, qi, oi) {
+  const d = DATA[mod];
+  if (answered[mod][qi] !== undefined) return;
+  answered[mod][qi] = oi;
+  if (oi === d.qs[qi].ans) scores[mod]++;
+  renderMCQ(mod);
+  document.getElementById('tab-mcq-'+mod).style.display = 'block';
+  document.getElementById('tab-info-'+mod).style.display = 'none';
+  document.querySelectorAll(`#content-area .nav-tab`).forEach((t,i) => t.classList.toggle('active', i===1));
+  const qEl = document.getElementById(`qb-${mod}-${qi}`);
+  if (qEl) qEl.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function resetMod(mod) {
+  scores[mod] = 0;
+  answered[mod] = [];
+  renderMCQ(mod);
+  document.getElementById('tab-mcq-'+mod).style.display = 'block';
+  document.getElementById('tab-info-'+mod).style.display = 'none';
+  document.querySelectorAll(`#content-area .nav-tab`).forEach((t,i) => t.classList.toggle('active', i===1));
+}
+
+function renderEssay() {
+  const d = DATA.essay;
+  let html = `<div class="section-label">&#x25a0; Essay Preparation Guide</div>`;
+  d.types.forEach((t, ti) => {
+    html += `<div class="essay-section">`;
+    html += `<div class="info-block"><h3><i class="ti ${t.icon}" aria-hidden="true" style="margin-right:6px;font-size:15px"></i>${t.label}</h3>`;
+    html += `<p><strong style="color:#c9aaff">Goal:</strong> ${t.hint}</p>`;
+    html += `<p><strong style="color:#c9aaff">Study:</strong> ${t.study}</p></div>`;
+    html += `<div class="text-block" style="white-space:pre-line">${t.prompt}</div>`;
+    html += `<button class="show-ans-btn" onclick="toggleEssayAns(${ti})">&#x25bc; SHOW MODEL ANSWER</button>`;
+    html += `<div class="essay-answer" id="ea-${ti}" style="white-space:pre-line">${t.answer}</div>`;
+    if (ti < d.types.length-1) html += `<hr class="divider">`;
+    html += `</div>`;
+  });
+  document.getElementById('content-area').innerHTML = html;
+}
+
+function toggleEssayAns(ti) {
+  const el = document.getElementById('ea-'+ti);
+  const btn = el.previousElementSibling;
+  const open = el.style.display === 'block';
+  el.style.display = open ? 'none' : 'block';
+  btn.textContent = open ? '\u25bc SHOW MODEL ANSWER' : '\u25b2 HIDE ANSWER';
+}
+</script>
